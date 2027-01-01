@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How long is a minute?</title>
+<link rel="stylesheet" href="../../reader.css">
+</head>
+<body>
+<main id="deck">
+  <section id="start">
+    <div class="t">
+      <p class="ask">What if every second lasted twice as long?</p>
+      <h1>How long is a minute?</h1>
+      <p>Set the length of a second. How long would you have to stand in front of the microwave for a one-minute burrito?</p>
+    </div>
+    <div class="p">
+      <output style="margin:auto;font-size:clamp(30px,5vw,80px);padding:50px 0" for="length">60 seconds</output>
+      <div class="k"><label>Second length <input type="range" id="length" min="1" max="10" value="1"><span id="factor">1×</span></label></div>
+    </div>
+  </section>
+  <section id="lunch">
+    <div class="t">
+      <h2>Lunch is late</h2>
+      <p>Double the length of a second and the microwave runs for two ordinary minutes.<button class="fn">1</button><span class="note">The burrito has filed a complaint.</span></p>
+    </div>
+    <div class="p" style="--c:#ffe27a"><p style="margin:auto;padding:60px 0;font-size:32px">60 × 2 = 120</p></div>
+  </section>
+</main>
+<script src="../../chapters.js"></script>
+<script src="../../reader.js"></script>
+<script>
+  const slider = document.querySelector("#length");
+  slider.oninput = () => {
+    document.querySelector("#factor").textContent = slider.value + "×";
+    document.querySelector("output").textContent = slider.value * 60 + " seconds";
+  };
+</script>
+</body>
+</html>

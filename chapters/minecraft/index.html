@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>How Minecraft makes a world</title>
+<meta name="description" content="An interactive slide show that explains Minecraft terrain generation to curious kids: seeds, noise, chunks, mountains, caves, rivers, sand, houses and villages. Each slide has a small working machine to play with, stick figures, and deadpan footnotes, in the spirit of a science book that takes silly questions seriously.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<link rel="stylesheet" href="../../reader.css"></head><body>
+<main id="deck">
+
+<section id="start"><div class="t"><p class="ask">What if you had to build a world 60,000 kilometres wide, and someone was already walking into it?</p>
+<h1>How Minecraft makes a world</h1>
+<p>When you walk over a hill in Minecraft and find a valley, nobody put that valley there. Nobody has ever seen it. A moment ago it wasn’t a valley. It was arithmetic.</p>
+<p>This is how the arithmetic works, including the bits about mountains, rivers, villages, and quicksand.<button class="fn">1</button><span class="note">There is some bad news coming about the quicksand.</span></p></div>
+<div class="p" style="--c:#8ecbf5"><canvas id="c0" role="img" aria-label="A small block world with sea, mountains, trees and a village"></canvas><div class="k"><button id="b0">Make me another world</button></div></div></section>
+
+<section id="too-big"><div class="t"><p class="ask">Couldn’t someone just build it?</p><h2>The world is unreasonably large</h2>
+<p>A Minecraft world is 60 million blocks across, 60 million blocks the other way, and 384 blocks tall. That’s enough ground to cover the entire Earth, oceans included, about seven times.</p>
+<p>Suppose you built it by hand, placing one block every second, without sleeping or going to the toilet. You would finish in about <b>44 billion years</b>.</p>
+<p>The universe is about 14 billion years old. So you’d have needed to start well before there was anywhere to stand.<button class="fn">2</button><span class="note">60,000,000 × 60,000,000 × 384 is about 1,400,000,000,000,000,000 blocks. Some of them are air, which is quicker to place.</span></p></div>
+<div class="p" style="--c:#f3cf6b"><div style="padding:clamp(20px,5vw,70px);margin:auto 0"><div class="bar">Time since the dinosaurs died out (this line is too thick)<div style="--b:#d3261b;width:4px"></div></div><div class="bar">Age of the Earth: 4.5 billion years<div style="--b:#7ab648;width:10.3%"></div></div><div class="bar">Age of the universe: 13.8 billion years<div style="--b:#2f6fd6;width:31.5%"></div></div><div class="bar" style="margin:0">You, placing blocks: 44 billion years<div style="--b:#8a5a35;width:100%"></div></div></div></div></section>
+
+<section id="seed"><div class="t"><p class="ask">So where is the world kept?</p><h2>It isn’t. It’s a recipe.</h2>
+<p>The game doesn’t store the places you haven’t visited. It stores one number, called the <b>seed</b>, and a very fussy set of instructions. Anyone who follows the instructions with the same number gets the same world, down to the last flower.</p>
+<p>If you type a word, the game turns it into a number first. Try your name. Then change one letter, and watch an entire planet get replaced.</p>
+<p>There are 18,446,744,073,709,551,616 possible seeds. If you looked at one world every second, you’d be done in 585 billion years.<button class="fn">3</button><span class="note">Typing words only reaches about 4 billion of them, because of how words become numbers. To reach the rest you have to type numbers. Hardly anybody has complained about running out.</span></p></div>
+<div class="p" style="--c:#2f6fd6"><canvas id="c2" role="img" aria-label="Two identical maps drawn from the same seed on two computers"></canvas><div class="k"><label>Seed <input type="text" id="seedin" value="pickles" maxlength="24" autocomplete="off"></label><span id="seednum"></span></div></div></section>
+
+<section id="dice"><div class="t"><p class="ask">Why not just use random numbers?</p><h2>Random hills are terrible hills</h2>
+<p>Say you roll a dice for the height of every column of blocks. The result isn’t a landscape. It’s a hairbrush.</p>
+<p>The trouble is that real ground has a rule: <b>the bit next to you is usually about as high as the bit you’re on</b>. If that weren’t true, walking to school would involve ropes.</p>
+<p>So the game uses <b>noise</b>, which is randomness with manners. It picks random slopes at points spaced far apart, then glides smoothly between them. It’s still unpredictable. It just doesn’t make sudden movements.</p>
+<p>Drag the slider and rescue the person.</p></div>
+<div class="p"><canvas id="c3" role="img" aria-label="A slice of ground that changes from spiky to smooth"></canvas><div class="k"><label>Dice <input type="range" id="smooth" min="0" max="100" value="0"> Noise</label><button id="b3">Roll again</button></div></div></section>
+
+<section id="layers"><div class="t"><p class="ask">Real hills aren’t that smooth, though.</p><h2>Add a small wobble to a big wobble</h2>
+<p>Look at a real mountain from far away and you see one big lump. Walk closer and the lump has lumps. Lie down on it and there’s a pebble in your ear.</p>
+<p>The game copies this by adding several noises together: a slow one for hills, a quicker one for lumps, and a very quick one for bumps. Each layer is <b>smaller and faster</b> than the last.</p>
+<p>It’s the same way a song works. The bass does the slow part, the cymbals do the fast part, and it sounds odd if you swap their volumes. Try it: turn the big hills off and the bumps all the way up. Congratulations, you’ve made gravel.</p></div>
+<div class="p"><canvas id="c4" role="img" aria-label="Three noise waves and the landscape they make when added together"></canvas><div class="k"><label>Hills <input type="range" id="o1" min="0" max="100" value="80"></label><label>Lumps <input type="range" id="o2" min="0" max="100" value="45"></label><label>Bumps <input type="range" id="o3" min="0" max="100" value="25"></label></div></div></section>
+
+<section id="chunks"><div class="t"><p class="ask">What if you walk faster than it can think?</p><h2>The world is made in slices, just ahead of you</h2>
+<p>The game builds the world in <b>chunks</b>, each 16 blocks by 16 blocks. When you walk towards an empty one, it gets made. If you’re flying quickly, you can sometimes see the game lose this race.</p>
+<p>Here’s the clever part. Each chunk is worked out from the seed and its own position. So it doesn’t matter which one you make first. <b>The edges always match</b>, even if two chunks are made years apart.</p>
+<p>It’s as if you gave a thousand painters one square each, never let them talk, and got back one painting.</p>
+<p>Tap the empty squares in the silliest order you can.<button class="fn">4</button><span class="note">There are about 14 trillion chunks. Visiting one every second would take about 446,000 years, which is at least better than the 44 billion.</span></p></div>
+<div class="p" style="--c:#e9e9e9"><canvas id="c5" role="img" aria-label="A grid of map squares that fill in when tapped" style="cursor:pointer"></canvas><div class="k"><button id="b5a">Make them in a random order</button><button id="b5b">Forget everything</button></div></div></section>
+
+<section id="mountain"><div class="t"><p class="ask">How do you make a mountain?</p><h2>Ask three questions about every spot</h2>
+<p>There is no list of mountains anywhere in the game. At every spot, it looks up several slow noises. Three of them mostly decide the shape of the ground:</p>
+<ul><li><b>How far inland is this?</b> Low means ocean.</li><li><b>How worn down is it?</b> High means flat. Low means nobody has sanded it yet.</li><li><b>Is this a peak or a valley?</b> This one wiggles up and down.</li></ul>
+<p>A mountain is what happens when the answers are “very inland”, “not worn down at all”, and “peak”, all in the same place. It’s a coincidence with snow on it.</p>
+<p>A real mountain is made by two bits of the Earth’s crust crashing together for millions of years. The game gets a similar look in a fraction of a second, by lying.<button class="fn">5</button><span class="note">The game’s own names for these are continentalness, erosion, and peaks and valleys. “Continentalness” is a real word if you say it confidently.</span></p></div>
+<div class="p"><canvas id="c6" role="img" aria-label="A slice of landscape controlled by three sliders"></canvas><div class="k"><label>Inland <input type="range" id="m1" min="0" max="100" value="78"></label><label>Worn down <input type="range" id="m2" min="0" max="100" value="12"></label><label>Peakiness <input type="range" id="m3" min="0" max="100" value="85"></label></div></div></section>
+
+<section id="caves"><div class="t"><p class="ask">What about cliffs that stick out? And caves?</p><h2>“Is there stone here?” asked a billion times</h2>
+<p>If the game only chose a height for each spot, you’d never get an overhang. A hill can’t have two heights at once.</p>
+<p>So it asks a different question, at points all through the world: <b>is this stone or air?</b> Deep down, the answer leans towards stone. High up, it leans towards air. Then noise gives every answer a shove.</p>
+<p>A small shove makes gentle hills. A big shove makes cliffs, arches, and islands hanging in the sky looking pleased with themselves.</p>
+<p>Caves are more noise, used for taking stone away. The big holes are called <b>cheese caves</b>. The long tunnels are <b>spaghetti caves</b>. There are also thinner ones called <b>noodle caves</b>. I am not making this up. Somebody was hungry.</p></div>
+<div class="p"><canvas id="c7" role="img" aria-label="A slice through the ground with overhangs and caves"></canvas><div class="k"><label>Shove <input type="range" id="v1" min="0" max="100" value="45"></label><label><input type="checkbox" id="v2" checked> Cheese</label><label><input type="checkbox" id="v3" checked> Spaghetti</label></div></div></section>
+
+<section id="river"><div class="t"><p class="ask">How does a river know where to go?</p><h2>It doesn’t. It’s a line on a map.</h2>
+<p>A real river starts with rain on high ground, and then falls downhill for as long as it can. It’s basically a very long accident.</p>
+<p>A Minecraft river starts with a noise that wanders between minus and plus. Somewhere between every minus place and every plus place, the noise has to cross <b>zero</b>. Join up all the zeros and you get a long, wandering line. The game digs the ground down along that line, and everything below sea level fills with water.</p>
+<p>So the water isn’t going anywhere. It never was. It’s a long, thin pond with excellent publicity.</p>
+<p>Make the river wider by letting “nearly zero” count as zero.<button class="fn">6</button><span class="note">This is why Minecraft rivers sometimes join up in a loop. Real rivers almost never do that, because the water would have to go uphill to get back to where it started.</span></p></div>
+<div class="p" style="--c:#7ab648"><canvas id="c8" role="img" aria-label="A map where a river follows the line where noise crosses zero"></canvas><div class="k"><label>River width <input type="range" id="r1" min="4" max="100" value="26"></label><label><input type="checkbox" id="r2"> Show the noise</label><button id="b8">New river</button></div></div></section>
+
+<section id="paint"><div class="t"><p class="ask">Why is the desert sandy?</p><h2>Everything is stone until somebody paints it</h2>
+<p>At this point the whole world is bare grey stone and water. It’s the right shape, but not a place you’d go on holiday.</p>
+<p>Two more slow noises help decide the climate: <b>how hot</b> and <b>how damp</b>. Hot and dry makes a desert. Hot and damp makes a jungle. Cold makes you wish you’d brought a coat.</p>
+<p>Then the game paints the top few blocks to match. Grass on dirt in the plains. Sand in the desert, with <b>sandstone</b> underneath, which helps stop the desert from falling into the caves.</p>
+<p>So a desert is a stone world wearing a thin sandy jumper. Move the dot to change the weather.</p></div>
+<div class="p" style="--c:#fff"><canvas id="c9" role="img" aria-label="A climate chart with a movable dot and the column of blocks it makes" style="cursor:crosshair"></canvas></div></section>
+
+<section id="quicksand"><div class="t"><p class="ask">How is quicksand generated?</p><h2>I have some bad news about the quicksand</h2>
+<p>There isn’t any. But two other things are working hard to fill the vacancy.</p>
+<p><b>Sand that falls.</b> Sand obeys gravity, unlike almost everything else in the game. But it only checks for gravity when something disturbs it. So the game can make sand with nothing underneath, and it’ll hang there for years, until you touch the block next to it. Go on.</p>
+<p><b>Powder snow.</b> You sink into it and slowly freeze. Noise paints it in strips on snowy slopes. Leather boots let you walk on top, which makes no sense.</p>
+<p>Real quicksand can’t swallow you, by the way. It’s about twice as heavy as you are for the same size, so you <b>float</b> at about waist height, feeling silly.<button class="fn">7</button><span class="note">Getting out is the hard part. The scientist who studied it said that pulling your foot out quickly takes about as much force as lifting a medium-sized car. Wriggle slowly instead. Don’t let your friends pull: the quicksand may win, and so may they, and you only have one of you.</span></p></div>
+<div class="p" style="--c:#f3cf6b"><canvas id="c10" role="img" aria-label="Sand hanging over a cave that falls when tapped" style="cursor:pointer"></canvas><div class="k"><button id="b10">Put it all back</button></div></div></section>
+
+<section id="house"><div class="t"><p class="ask">How does maths build a house?</p><h2>It doesn’t. This is the bit where it cheats.</h2>
+<p>Noise is good at hills because hills are allowed to be a bit wrong. Houses aren’t. If a hill has a lump in it, that’s nature. If a house has a lump in it, that’s a phone call to the builder.</p>
+<p>So <b>people</b> built the houses. They made them by hand, block by block, and saved each one as a little file. The game keeps a box of them and stamps out copies, like a potato print.</p>
+<p>Each piece has hidden <b>jigsaw blocks</b> on it, which say things like “a street can join here” or “put a house here, any house, I’m not fussy.” The game picks a piece from the box that fits, then looks at <em>that</em> piece’s jigsaw blocks, and keeps going.</p></div>
+<div class="p" style="--c:#1f4f9e"><canvas id="c11" role="img" aria-label="Blueprints of village houses with connecting points"></canvas><div class="k"><button id="b11">Stamp some more</button></div></div></section>
+
+<section id="village-where"><div class="t"><p class="ask">How does it decide where a village goes?</p><h2>It throws one dart at every square</h2>
+<p>The game divides the world into huge squares, each 34 chunks wide. That’s 544 blocks, or about two minutes’ walk.</p>
+<p>In each square it throws <b>exactly one dart</b>, using the seed to aim. Where the dart lands, it asks one question: is this a good place for a village?</p>
+<p>Plains, desert, savanna, taiga, meadow or snowy plains: yes. Ocean, mountain, jungle or river: no, and that square gets no village. It doesn’t throw again. The game does not believe in second chances.<button class="fn">8</button><span class="note">It also keeps the dart out of a strip 8 chunks wide on two sides of each square, so that two villages can’t land on top of each other and argue about the bell. About 1 village in 50 is abandoned, and full of zombies. The estate agent won’t mention it.</span></p></div>
+<div class="p" style="--c:#7ab648"><canvas id="c12" role="img" aria-label="A map with a grid, one dart in each square, and ticks where villages can go"></canvas><div class="k"><button id="b12">Throw the darts again</button><span id="n12"></span></div></div></section>
+
+<section id="village-grow"><div class="t"><p class="ask">And then it just… appears?</p><h2>A village grows outwards from its bell</h2>
+<p>First the game puts down a meeting place, with a bell. The bell piece has jigsaw blocks saying “street here”. So it adds streets. The streets say “house here” and “more street here”. So it adds those.</p>
+<p>Before each piece goes in, it checks that the space is empty. If nothing fits, that street just ends, usually with a lamp post and a feeling of regret.</p>
+<p>It stops when it’s gone too many pieces deep, or too far from the bell. Nobody planned the village. It’s what you’d get if a town were built by <b>dominoes</b>.</p>
+<p>That’s also why you sometimes find a house halfway up a cliff. The pieces checked for other houses. They did not check whether it was a sensible place to carry shopping.</p></div>
+<div class="p" style="--c:#8cc152"><canvas id="c13" role="img" aria-label="A village seen from above, growing piece by piece"></canvas><div class="k"><button id="b13a">Add a piece</button><button id="b13b">Grow the whole thing</button><button id="b13c">Start a new village</button></div></div></section>
+
+<section id="order"><div class="t"><p class="ask">What order does it all happen in?</p><h2>The village is chosen before the ground exists</h2>
+<p>You’d expect the game to make some land, have a look at it, and then pick a nice spot. It does it backwards.</p>
+<p>The very first step is working out where the buildings start. At that moment there is no grass, no stone, and no down. There’s just a number, and a strong opinion that there’s going to be a library at this address.</p>
+<p>Then the land is made, and it gets adjusted a little around the buildings so they aren’t left floating. The houses are actually put down near the end, just before the trees.</p>
+<p>It’s like posting a letter to a house, and then building the country.</p></div>
+<div class="p" style="--c:#7ab648"><ol class="st">
+<li><i style="background:#fff linear-gradient(#d3261b,#d3261b) center/14px 14px no-repeat"></i><span><b>Pick addresses</b>Decide where villages and other buildings will start.</span></li>
+<li><i style="background:linear-gradient(90deg,#f0d48a 50%,#4f9a3a 50%)"></i><span><b>Choose the climate</b>Hot, cold, damp, dry. Still no ground.</span></li>
+<li><i style="background:linear-gradient(#8ecbf5 45%,#8d8d8d 45%)"></i><span><b>Make stone and water</b>Ask “stone or air?” an enormous number of times.</span></li>
+<li><i style="background:linear-gradient(#7ab648 30%,#8a5a35 30% 62%,#8d8d8d 62%)"></i><span><b>Paint the top, dig tunnels</b>Grass, dirt, sand, and holes to fall into.</span></li>
+<li><i style="background:linear-gradient(#3f7f2f 55%,#0000 55%),linear-gradient(90deg,#8ecbf5 40%,#6b4324 40% 60%,#8ecbf5 60%)"></i><span><b>Decorate</b>The houses at last, then ore, flowers and trees.</span></li>
+<li><i style="background:#ffd83b"></i><span><b>Turn on the lights</b>Work out what the sun can reach, then add sheep.</span></li></ol></div></section>
+
+<section id="far-lands"><div class="t"><p class="ask">What if you kept walking and never stopped?</p><h2>Long ago, the maths ran out</h2>
+<p>In early versions of the game, if you walked in a straight line for 12,550,824 blocks, the world broke.</p>
+<p>At normal walking speed that takes about <b>34 days</b>, with no sleep and no snacks. When you got there, the hills turned into a gigantic wall full of holes, going all the way up to the sky. Players called it the <b>Far Lands</b>.</p>
+<p>Nobody designed it. Computers store numbers in boxes of a fixed size. That far out, a number inside the noise got too big for its box. So the noise stopped gliding smoothly and started shouting.</p>
+<p>It was fixed in 2011. Many people were upset, which is unusual for a repair.<button class="fn">9</button><span class="note">There’s now a wall called the world border at about 30 million blocks. It’s less interesting, but it does at least look like someone meant it.</span></p></div>
+<div class="p" style="--c:#8ecbf5"><canvas id="c15" role="img" aria-label="Gentle hills that suddenly become a huge wall full of holes"></canvas><div class="k"><label>Walk <input type="range" id="f1" min="0" max="100" value="62" style="width:min(46vw,380px)"></label><span id="f2"></span></div></div></section>
+
+<section id="everything"><div class="t"><p class="ask">Can I do all of it at once?</p><h2>Here’s a whole world. It took no time at all.</h2>
+<p>Everything here comes from one seed. Turn the steps off, then on again, one at a time.</p>
+<p>My version is much simpler than the real one, but the ideas are the same. You can check my work:</p>
+<ul><li>Use the same seed and game version as a friend, and go to the same place.</li><li>In Java Edition, press <b>F3</b>. The <b>NoiseRouter</b> line shows the real numbers for where you’re standing.</li><li>With cheats on, <code>/locate structure #minecraft:village</code> finds the nearest good dart.</li></ul>
+<p>And the next time you find a valley nobody has ever seen, you can say hello. It’s only just got here.<button class="fn">10</button><span class="note">Where the facts came from: the Minecraft Wiki’s pages on world generation, villages, jigsaw blocks, rivers, seeds and the Far Lands (minecraft.wiki), and “Liquefaction of quicksand under stress” by Khaldoun and others, in Nature, 2005. This is a fan-made explainer. It isn’t an official Minecraft product and Mojang had nothing to do with it.</span></p></div>
+<div class="p" style="--c:#8ecbf5"><canvas id="c16" role="img" aria-label="A block world with steps that can be switched on and off"></canvas><div class="k"><label>Seed <input type="text" id="seed2" value="pickles" maxlength="24" autocomplete="off"></label><label><input type="checkbox" id="w1" checked> Rivers</label><label><input type="checkbox" id="w2" checked> Paint</label><label><input type="checkbox" id="w3" checked> Trees</label><label><input type="checkbox" id="w4" checked> Village</label></div></div></section>
+</main>
+<script src="../../chapters.js"></script>
+<script src="../../reader.js"></script>
+<script src="world.js"></script>
+<script src="experiments.js"></script>
+</body></html>
