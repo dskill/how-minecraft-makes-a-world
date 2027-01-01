@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>How Minecraft makes a world</title>
+<meta name="claude:search" content="An interactive slide show that explains Minecraft terrain generation to curious kids: seeds, noise, chunks, mountains, caves, rivers, sand, houses and villages. Each slide has a small working machine to play with, stick figures, and deadpan footnotes, in the spirit of a science book that takes silly questions seriously.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{--ink:#16181d;--red:#d3261b;--hand:"Gochi Hand","Chalkboard SE","Comic Sans MS",cursive;color-scheme:light}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Literata,Georgia,serif;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}#deck::-webkit-scrollbar{display:none}
+section{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);overflow:hidden}
+.t{padding:clamp(20px,4vh,56px) clamp(20px,3.4vw,56px);overflow-y:auto;display:flex;flex-direction:column}.t>*{flex:none}.t::before,.t::after{content:"";margin:auto}
+h1,h2{font:400 clamp(33px,3.5vw,50px)/1.02 var(--hand);margin:0 0 .4em}h1{font-size:clamp(42px,5.4vw,76px)}
+p{margin:0 0 .8em;max-width:62ch}p:last-child{margin:0}b{font-weight:600}
+.ask{font:400 24px/1.2 var(--hand);color:var(--red);margin-bottom:.5em}
+.p{background:var(--c,#8ecbf5);display:flex;flex-direction:column;position:relative}
+.p canvas{flex:1 1 0;min-height:0;width:100%;display:block;touch-action:pan-x pan-y}
+.k{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:center;padding:12px 18px;background:#fff;border-top:3px solid var(--ink);font:400 21px/1.2 var(--hand)}
+.k label{display:flex;align-items:center;gap:10px;min-height:44px}.k input[type=range]{width:clamp(110px,13vw,190px);accent-color:var(--red);height:32px}.k input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
+.k input[type=text]{font:400 23px var(--hand);width:10em;max-width:48vw;min-height:44px;padding:4px 12px;border:3px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
+button{font:400 21px/1 var(--hand);color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:6px;min-height:44px;padding:6px 18px;cursor:pointer}button:hover{background:#ffe27a}button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #1d63d8;outline-offset:2px}
+.fn{display:inline;border:0;background:none;color:var(--red);font:600 13px Literata,serif;min-height:0;padding:6px 5px;vertical-align:super;line-height:0}.fn:hover{background:none;text-decoration:underline}
+.note{display:none;font-size:15px;line-height:1.45;background:#ffef9e;padding:8px 12px;margin:6px 0;border-radius:4px}.note.on{display:block}
+ol.st{list-style:none;padding:0;margin:0;display:grid;gap:8px;flex:1;align-content:center;padding:22px}
+.st li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:6px;padding:9px 16px;font-size:16px;line-height:1.35}
+.st i{width:48px;height:48px;border:3px solid var(--ink);image-rendering:pixelated}.st b{font:400 23px/1.1 var(--hand);display:block}
+.bar{margin:0 0 20px;font:400 22px/1.2 var(--hand)}.bar div{height:46px;background:var(--b);border:3px solid var(--ink);margin-top:5px}
+ul{padding-left:1.1em;margin:0 0 .8em;max-width:60ch}li{margin-bottom:.35em}.st li{margin:0}code{font:15px ui-monospace,Menlo,monospace;background:#eee;padding:2px 6px;border-radius:3px;overflow-wrap:anywhere}
+nav{display:flex;align-items:center;gap:14px;padding:9px 18px;border-top:3px solid var(--ink);background:#fff}
+#dots{flex:1;display:flex;gap:4px}#dots a{flex:1;height:30px;display:block;position:relative}#dots a::after{content:"";position:absolute;inset:9px 0;background:#d9d9d9}#dots a.was::after{background:#7ab648}#dots a.on::after{background:var(--red);inset:4px 0}
+#num{font:400 20px var(--hand);white-space:nowrap}
+@media(max-width:820px),(max-aspect-ratio:1/1){section{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;overflow-y:auto;align-content:start}.p{order:-1}.p canvas{flex:none;height:min(46vh,380px)}.t{overflow:visible}.t::before,.t::after{display:none}body{font-size:17px}#dots{gap:2px}}
+@media(max-height:560px) and (min-width:821px){body{font-size:15px}.t{padding-block:12px}}
+</style></head><body>
+<main id="deck">
+
+<section id="start"><div class="t"><p class="ask">What if you had to build a world 60,000 kilometres wide, and someone was already walking into it?</p>
+<h1>How Minecraft makes a world</h1>
+<p>When you walk over a hill in Minecraft and find a valley, nobody put that valley there. Nobody has ever seen it. A moment ago it wasn’t a valley. It was arithmetic.</p>
+<p>This is how the arithmetic works, including the bits about mountains, rivers, villages, and quicksand.<button class="fn">1</button><span class="note">There is some bad news coming about the quicksand.</span></p></div>
+<div class="p" style="--c:#8ecbf5"><canvas id="c0" role="img" aria-label="A small block world with sea, mountains, trees and a village"></canvas><div class="k"><button id="b0">Make me another world</button></div></div></section>
+
+<section id="too-big"><div class="t"><p class="ask">Couldn’t someone just build it?</p><h2>The world is unreasonably large</h2>
+<p>A Minecraft world is 60 million blocks across, 60 million blocks the other way, and 384 blocks tall. That’s enough ground to cover the entire Earth, oceans included, about seven times.</p>
+<p>Suppose you built it by hand, placing one block every second, without sleeping or going to the toilet. You would finish in about <b>44 billion years</b>.</p>
+<p>The universe is about 14 billion years old. So you’d have needed to start well before there was anywhere to stand.<button class="fn">2</button><span class="note">60,000,000 × 60,000,000 × 384 is about 1,400,000,000,000,000,000 blocks. Some of them are air, which is quicker to place.</span></p></div>
+<div class="p" style="--c:#f3cf6b"><div style="padding:clamp(20px,5vw,70px);margin:auto 0"><div class="bar">Time since the dinosaurs died out (this line is too thick)<div style="--b:#d3261b;width:4px"></div></div><div class="bar">Age of the Earth: 4.5 billion years<div style="--b:#7ab648;width:10.3%"></div></div><div class="bar">Age of the universe: 13.8 billion years<div style="--b:#2f6fd6;width:31.5%"></div></div><div class="bar" style="margin:0">You, placing blocks: 44 billion years<div style="--b:#8a5a35;width:100%"></div></div></div></div></section>
+
+<section id="seed"><div class="t"><p class="ask">So where is the world kept?</p><h2>It isn’t. It’s a recipe.</h2>
+<p>The game doesn’t store the places you haven’t visited. It stores one number, called the <b>seed</b>, and a very fussy set of instructions. Anyone who follows the instructions with the same number gets the same world, down to the last flower.</p>
+<p>If you type a word, the game turns it into a number first. Try your name. Then change one letter, and watch an entire planet get replaced.</p>
+<p>There are 18,446,744,073,709,551,616 possible seeds. If you looked at one world every second, you’d be done in 585 billion years.<button class="fn">3</button><span class="note">Typing words only reaches about 4 billion of them, because of how words become numbers. To reach the rest you have to type numbers. Hardly anybody has complained about running out.</span></p></div>
+<div class="p" style="--c:#2f6fd6"><canvas id="c2" role="img" aria-label="Two identical maps drawn from the same seed on two computers"></canvas><div class="k"><label>Seed <input type="text" id="seedin" value="pickles" maxlength="24" autocomplete="off"></label><span id="seednum"></span></div></div></section>
+
+<section id="dice"><div class="t"><p class="ask">Why not just use random numbers?</p><h2>Random hills are terrible hills</h2>
+<p>Say you roll a dice for the height of every column of blocks. The result isn’t a landscape. It’s a hairbrush.</p>
+<p>The trouble is that real ground has a rule: <b>the bit next to you is usually about as high as the bit you’re on</b>. If that weren’t true, walking to school would involve ropes.</p>
+<p>So the game uses <b>noise</b>, which is randomness with manners. It picks random slopes at points spaced far apart, then glides smoothly between them. It’s still unpredictable. It just doesn’t make sudden movements.</p>
+<p>Drag the slider and rescue the person.</p></div>
+<div class="p"><canvas id="c3" role="img" aria-label="A slice of ground that changes from spiky to smooth"></canvas><div class="k"><label>Dice <input type="range" id="smooth" min="0" max="100" value="0"> Noise</label><button id="b3">Roll again</button></div></div></section>
+
+<section id="layers"><div class="t"><p class="ask">Real hills aren’t that smooth, though.</p><h2>Add a small wobble to a big wobble</h2>
+<p>Look at a real mountain from far away and you see one big lump. Walk closer and the lump has lumps. Lie down on it and there’s a pebble in your ear.</p>
+<p>The game copies this by adding several noises together: a slow one for hills, a quicker one for lumps, and a very quick one for bumps. Each layer is <b>smaller and faster</b> than the last.</p>
+<p>It’s the same way a song works. The bass does the slow part, the cymbals do the fast part, and it sounds odd if you swap their volumes. Try it: turn the big hills off and the bumps all the way up. Congratulations, you’ve made gravel.</p></div>
+<div class="p"><canvas id="c4" role="img" aria-label="Three noise waves and the landscape they make when added together"></canvas><div class="k"><label>Hills <input type="range" id="o1" min="0" max="100" value="80"></label><label>Lumps <input type="range" id="o2" min="0" max="100" value="45"></label><label>Bumps <input type="range" id="o3" min="0" max="100" value="25"></label></div></div></section>
+
+<section id="chunks"><div class="t"><p class="ask">What if you walk faster than it can think?</p><h2>The world is made in slices, just ahead of you</h2>
+<p>The game builds the world in <b>chunks</b>, each 16 blocks by 16 blocks. When you walk towards an empty one, it gets made. If you’re flying quickly, you can sometimes see the game lose this race.</p>
+<p>Here’s the clever part. Each chunk is worked out from the seed and its own position. So it doesn’t matter which one you make first. <b>The edges always match</b>, even if two chunks are made years apart.</p>
+<p>It’s as if you gave a thousand painters one square each, never let them talk, and got back one painting.</p>
+<p>Tap the empty squares in the silliest order you can.<button class="fn">4</button><span class="note">There are about 14 trillion chunks. Visiting one every second would take about 446,000 years, which is at least better than the 44 billion.</span></p></div>
+<div class="p" style="--c:#e9e9e9"><canvas id="c5" role="img" aria-label="A grid of map squares that fill in when tapped" style="cursor:pointer"></canvas><div class="k"><button id="b5a">Make them in a random order</button><button id="b5b">Forget everything</button></div></div></section>
+
+<section id="mountain"><div class="t"><p class="ask">How do you make a mountain?</p><h2>Ask three questions about every spot</h2>
+<p>There is no list of mountains anywhere in the game. At every spot, it looks up several slow noises. Three of them mostly decide the shape of the ground:</p>
+<ul><li><b>How far inland is this?</b> Low means ocean.</li><li><b>How worn down is it?</b> High means flat. Low means nobody has sanded it yet.</li><li><b>Is this a peak or a valley?</b> This one wiggles up and down.</li></ul>
+<p>A mountain is what happens when the answers are “very inland”, “not worn down at all”, and “peak”, all in the same place. It’s a coincidence with snow on it.</p>
+<p>A real mountain is made by two bits of the Earth’s crust crashing together for millions of years. The game gets a similar look in a fraction of a second, by lying.<button class="fn">5</button><span class="note">The game’s own names for these are continentalness, erosion, and peaks and valleys. “Continentalness” is a real word if you say it confidently.</span></p></div>
+<div class="p"><canvas id="c6" role="img" aria-label="A slice of landscape controlled by three sliders"></canvas><div class="k"><label>Inland <input type="range" id="m1" min="0" max="100" value="78"></label><label>Worn down <input type="range" id="m2" min="0" max="100" value="12"></label><label>Peakiness <input type="range" id="m3" min="0" max="100" value="85"></label></div></div></section>
+
+<section id="caves"><div class="t"><p class="ask">What about cliffs that stick out? And caves?</p><h2>“Is there stone here?” asked a billion times</h2>
+<p>If the game only chose a height for each spot, you’d never get an overhang. A hill can’t have two heights at once.</p>
+<p>So it asks a different question, at points all through the world: <b>is this stone or air?</b> Deep down, the answer leans towards stone. High up, it leans towards air. Then noise gives every answer a shove.</p>
+<p>A small shove makes gentle hills. A big shove makes cliffs, arches, and islands hanging in the sky looking pleased with themselves.</p>
+<p>Caves are more noise, used for taking stone away. The big holes are called <b>cheese caves</b>. The long tunnels are <b>spaghetti caves</b>. There are also thinner ones called <b>noodle caves</b>. I am not making this up. Somebody was hungry.</p></div>
+<div class="p"><canvas id="c7" role="img" aria-label="A slice through the ground with overhangs and caves"></canvas><div class="k"><label>Shove <input type="range" id="v1" min="0" max="100" value="45"></label><label><input type="checkbox" id="v2" checked> Cheese</label><label><input type="checkbox" id="v3" checked> Spaghetti</label></div></div></section>
+
+<section id="river"><div class="t"><p class="ask">How does a river know where to go?</p><h2>It doesn’t. It’s a line on a map.</h2>
+<p>A real river starts with rain on high ground, and then falls downhill for as long as it can. It’s basically a very long accident.</p>
+<p>A Minecraft river starts with a noise that wanders between minus and plus. Somewhere between every minus place and every plus place, the noise has to cross <b>zero</b>. Join up all the zeros and you get a long, wandering line. The game digs the ground down along that line, and everything below sea level fills with water.</p>
+<p>So the water isn’t going anywhere. It never was. It’s a long, thin pond with excellent publicity.</p>
+<p>Make the river wider by letting “nearly zero” count as zero.<button class="fn">6</button><span class="note">This is why Minecraft rivers sometimes join up in a loop. Real rivers almost never do that, because the water would have to go uphill to get back to where it started.</span></p></div>
+<div class="p" style="--c:#7ab648"><canvas id="c8" role="img" aria-label="A map where a river follows the line where noise crosses zero"></canvas><div class="k"><label>River width <input type="range" id="r1" min="4" max="100" value="26"></label><label><input type="checkbox" id="r2"> Show the noise</label><button id="b8">New river</button></div></div></section>
+
+<section id="paint"><div class="t"><p class="ask">Why is the desert sandy?</p><h2>Everything is stone until somebody paints it</h2>
+<p>At this point the whole world is bare grey stone and water. It’s the right shape, but not a place you’d go on holiday.</p>
+<p>Two more slow noises help decide the climate: <b>how hot</b> and <b>how damp</b>. Hot and dry makes a desert. Hot and damp makes a jungle. Cold makes you wish you’d brought a coat.</p>
+<p>Then the game paints the top few blocks to match. Grass on dirt in the plains. Sand in the desert, with <b>sandstone</b> underneath, which helps stop the desert from falling into the caves.</p>
+<p>So a desert is a stone world wearing a thin sandy jumper. Move the dot to change the weather.</p></div>
+<div class="p" style="--c:#fff"><canvas id="c9" role="img" aria-label="A climate chart with a movable dot and the column of blocks it makes" style="cursor:crosshair"></canvas></div></section>
+
+<section id="quicksand"><div class="t"><p class="ask">How is quicksand generated?</p><h2>I have some bad news about the quicksand</h2>
+<p>There isn’t any. But two other things are working hard to fill the vacancy.</p>
+<p><b>Sand that falls.</b> Sand obeys gravity, unlike almost everything else in the game. But it only checks for gravity when something disturbs it. So the game can make sand with nothing underneath, and it’ll hang there for years, until you touch the block next to it. Go on.</p>
+<p><b>Powder snow.</b> You sink into it and slowly freeze. Noise paints it in strips on snowy slopes. Leather boots let you walk on top, which makes no sense.</p>
+<p>Real quicksand can’t swallow you, by the way. It’s about twice as heavy as you are for the same size, so you <b>float</b> at about waist height, feeling silly.<button class="fn">7</button><span class="note">Getting out is the hard part. The scientist who studied it said that pulling your foot out quickly takes about as much force as lifting a medium-sized car. Wriggle slowly instead. Don’t let your friends pull: the quicksand may win, and so may they, and you only have one of you.</span></p></div>
+<div class="p" style="--c:#f3cf6b"><canvas id="c10" role="img" aria-label="Sand hanging over a cave that falls when tapped" style="cursor:pointer"></canvas><div class="k"><button id="b10">Put it all back</button></div></div></section>
+
+<section id="house"><div class="t"><p class="ask">How does maths build a house?</p><h2>It doesn’t. This is the bit where it cheats.</h2>
+<p>Noise is good at hills because hills are allowed to be a bit wrong. Houses aren’t. If a hill has a lump in it, that’s nature. If a house has a lump in it, that’s a phone call to the builder.</p>
+<p>So <b>people</b> built the houses. They made them by hand, block by block, and saved each one as a little file. The game keeps a box of them and stamps out copies, like a potato print.</p>
+<p>Each piece has hidden <b>jigsaw blocks</b> on it, which say things like “a street can join here” or “put a house here, any house, I’m not fussy.” The game picks a piece from the box that fits, then looks at <em>that</em> piece’s jigsaw blocks, and keeps going.</p></div>
+<div class="p" style="--c:#1f4f9e"><canvas id="c11" role="img" aria-label="Blueprints of village houses with connecting points"></canvas><div class="k"><button id="b11">Stamp some more</button></div></div></section>
+
+<section id="village-where"><div class="t"><p class="ask">How does it decide where a village goes?</p><h2>It throws one dart at every square</h2>
+<p>The game divides the world into huge squares, each 34 chunks wide. That’s 544 blocks, or about two minutes’ walk.</p>
+<p>In each square it throws <b>exactly one dart</b>, using the seed to aim. Where the dart lands, it asks one question: is this a good place for a village?</p>
+<p>Plains, desert, savanna, taiga, meadow or snowy plains: yes. Ocean, mountain, jungle or river: no, and that square gets no village. It doesn’t throw again. The game does not believe in second chances.<button class="fn">8</button><span class="note">It also keeps the dart out of a strip 8 chunks wide on two sides of each square, so that two villages can’t land on top of each other and argue about the bell. About 1 village in 50 is abandoned, and full of zombies. The estate agent won’t mention it.</span></p></div>
+<div class="p" style="--c:#7ab648"><canvas id="c12" role="img" aria-label="A map with a grid, one dart in each square, and ticks where villages can go"></canvas><div class="k"><button id="b12">Throw the darts again</button><span id="n12"></span></div></div></section>
+
+<section id="village-grow"><div class="t"><p class="ask">And then it just… appears?</p><h2>A village grows outwards from its bell</h2>
+<p>First the game puts down a meeting place, with a bell. The bell piece has jigsaw blocks saying “street here”. So it adds streets. The streets say “house here” and “more street here”. So it adds those.</p>
+<p>Before each piece goes in, it checks that the space is empty. If nothing fits, that street just ends, usually with a lamp post and a feeling of regret.</p>
+<p>It stops when it’s gone too many pieces deep, or too far from the bell. Nobody planned the village. It’s what you’d get if a town were built by <b>dominoes</b>.</p>
+<p>That’s also why you sometimes find a house halfway up a cliff. The pieces checked for other houses. They did not check whether it was a sensible place to carry shopping.</p></div>
+<div class="p" style="--c:#8cc152"><canvas id="c13" role="img" aria-label="A village seen from above, growing piece by piece"></canvas><div class="k"><button id="b13a">Add a piece</button><button id="b13b">Grow the whole thing</button><button id="b13c">Start a new village</button></div></div></section>
+
+<section id="order"><div class="t"><p class="ask">What order does it all happen in?</p><h2>The village is chosen before the ground exists</h2>
+<p>You’d expect the game to make some land, have a look at it, and then pick a nice spot. It does it backwards.</p>
+<p>The very first step is working out where the buildings start. At that moment there is no grass, no stone, and no down. There’s just a number, and a strong opinion that there’s going to be a library at this address.</p>
+<p>Then the land is made, and it gets adjusted a little around the buildings so they aren’t left floating. The houses are actually put down near the end, just before the trees.</p>
+<p>It’s like posting a letter to a house, and then building the country.</p></div>
+<div class="p" style="--c:#7ab648"><ol class="st">
+<li><i style="background:#fff linear-gradient(#d3261b,#d3261b) center/14px 14px no-repeat"></i><span><b>Pick addresses</b>Decide where villages and other buildings will start.</span></li>
+<li><i style="background:linear-gradient(90deg,#f0d48a 50%,#4f9a3a 50%)"></i><span><b>Choose the climate</b>Hot, cold, damp, dry. Still no ground.</span></li>
+<li><i style="background:linear-gradient(#8ecbf5 45%,#8d8d8d 45%)"></i><span><b>Make stone and water</b>Ask “stone or air?” an enormous number of times.</span></li>
+<li><i style="background:linear-gradient(#7ab648 30%,#8a5a35 30% 62%,#8d8d8d 62%)"></i><span><b>Paint the top, dig tunnels</b>Grass, dirt, sand, and holes to fall into.</span></li>
+<li><i style="background:linear-gradient(#3f7f2f 55%,#0000 55%),linear-gradient(90deg,#8ecbf5 40%,#6b4324 40% 60%,#8ecbf5 60%)"></i><span><b>Decorate</b>The houses at last, then ore, flowers and trees.</span></li>
+<li><i style="background:#ffd83b"></i><span><b>Turn on the lights</b>Work out what the sun can reach, then add sheep.</span></li></ol></div></section>
+
+<section id="far-lands"><div class="t"><p class="ask">What if you kept walking and never stopped?</p><h2>Long ago, the maths ran out</h2>
+<p>In early versions of the game, if you walked in a straight line for 12,550,824 blocks, the world broke.</p>
+<p>At normal walking speed that takes about <b>34 days</b>, with no sleep and no snacks. When you got there, the hills turned into a gigantic wall full of holes, going all the way up to the sky. Players called it the <b>Far Lands</b>.</p>
+<p>Nobody designed it. Computers store numbers in boxes of a fixed size. That far out, a number inside the noise got too big for its box. So the noise stopped gliding smoothly and started shouting.</p>
+<p>It was fixed in 2011. Many people were upset, which is unusual for a repair.<button class="fn">9</button><span class="note">There’s now a wall called the world border at about 30 million blocks. It’s less interesting, but it does at least look like someone meant it.</span></p></div>
+<div class="p" style="--c:#8ecbf5"><canvas id="c15" role="img" aria-label="Gentle hills that suddenly become a huge wall full of holes"></canvas><div class="k"><label>Walk <input type="range" id="f1" min="0" max="100" value="62" style="width:min(46vw,380px)"></label><span id="f2"></span></div></div></section>
+
+<section id="everything"><div class="t"><p class="ask">Can I do all of it at once?</p><h2>Here’s a whole world. It took no time at all.</h2>
+<p>Everything here comes from one seed. Turn the steps off, then on again, one at a time.</p>
+<p>My version is much simpler than the real one, but the ideas are the same. You can check my work:</p>
+<ul><li>Use the same seed and game version as a friend, and go to the same place.</li><li>In Java Edition, press <b>F3</b>. The <b>NoiseRouter</b> line shows the real numbers for where you’re standing.</li><li>With cheats on, <code>/locate structure #minecraft:village</code> finds the nearest good dart.</li></ul>
+<p>And the next time you find a valley nobody has ever seen, you can say hello. It’s only just got here.<button class="fn">10</button><span class="note">Where the facts came from: the Minecraft Wiki’s pages on world generation, villages, jigsaw blocks, rivers, seeds and the Far Lands (minecraft.wiki), and “Liquefaction of quicksand under stress” by Khaldoun and others, in Nature, 2005. This is a fan-made explainer. It isn’t an official Minecraft product and Mojang had nothing to do with it.</span></p></div>
+<div class="p" style="--c:#8ecbf5"><canvas id="c16" role="img" aria-label="A block world with steps that can be switched on and off"></canvas><div class="k"><label>Seed <input type="text" id="seed2" value="pickles" maxlength="24" autocomplete="off"></label><label><input type="checkbox" id="w1" checked> Rivers</label><label><input type="checkbox" id="w2" checked> Paint</label><label><input type="checkbox" id="w3" checked> Trees</label><label><input type="checkbox" id="w4" checked> Village</label></div></div></section>
+</main>
+<nav><button id="prev" aria-label="Previous slide">Back</button><div id="dots"></div><span id="num"></span><button id="next" aria-label="Next slide">Next</button></nav>
+<script>
+{
+const $=i=>document.getElementById(i),INK="#16181d",RED="#d3261b",cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,k)=>a+(b-a)*k;
+const B={grass:"#7ab648",dirt:"#8a5a35",stone:"#8d8d8d",dark:"#6f6f72",sand:"#f0d48a",sstone:"#dcb968",water:"#2f6fd6",snow:"#fbfdff",jungle:"#3f9a2f",taiga:"#5d8a5a",savanna:"#b9ab4b",wood:"#a87445",log:"#6b4324",leaf:"#3f7f2f",roof:"#a5382a"};
+// ---- seeds and noise. Everything on every slide comes from these few lines
+const toSeed=t=>{t=t.trim();if(/^[+-]?\d{1,18}$/.test(t))return Number(BigInt.asIntN(32,BigInt(t.replace('+',''))));let h=0;for(const c of t)h=(Math.imul(31,h)+c.charCodeAt(0))|0;return h}; // the same sum Java uses for words
+const hash=(s,x,y)=>{let h=(s|0)^Math.imul(x|0,374761393)^Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);h=Math.imul(h^(h>>>16),2246822519);return((h^(h>>>13))>>>0)/4294967296};
+const fade=t=>t*t*t*(t*(t*6-15)+10);
+// gradient noise: a random slope at every whole-number point, and a smooth glide in between
+const noise=(s,x,y=.5)=>{const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y,g=(i,j)=>{const a=hash(s,X+i,Y+j)*6.2832;return Math.cos(a)*(u-i)+Math.sin(a)*(v-j)};const k=fade(u);return 1.5*mix(mix(g(0,0),g(1,0),k),mix(g(0,1),g(1,1),k),fade(v))};
+const fbm=(s,x,y,o=3)=>{let r=0,a=1,n=0;for(let i=0;i<o;i++){r+=a*noise(s+i*101,x,y);n+=a;a*=.5;x=x*2+7.3;y=y*2+3.1}return r/n*1.35};
+const peaks=w=>1-Math.abs(3*Math.abs(w)-2); // the game's own formula for peaks and valleys
+const rnd=s=>{let i=0;return()=>hash(s,++i,77)};
+let any=Math.floor(Math.random()*1e9);const fresh=()=>any=(any*48271+11)%2147483647;
+// ---- drawing helpers
+const views=[];
+const view=(id,draw)=>{const c=$(id),v={c,draw,go(){const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!h)return;if(c.width!=Math.round(w*d)||c.height!=Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.lineJoin=x.lineCap="round";draw(x,w,h)}};views.push(v);return v};
+const text=(x,s,X,Y,z=22,al="center",col=INK,halo="#fff")=>{x.font=`${z}px "Gochi Hand","Chalkboard SE","Comic Sans MS",cursive`;x.textAlign=al;x.textBaseline="middle";s.split("\n").forEach((q,i)=>{const y=Y+i*z*1.05;if(halo){x.strokeStyle=halo;x.lineWidth=z/4;x.strokeText(q,X,y)}x.fillStyle=col;x.fillText(q,X,y)})};
+// a stick person: feet at X,Y; z is the height
+const man=(x,X,Y,z,o={})=>{const u=z/10;x.strokeStyle=o.col||INK;x.lineWidth=Math.max(2,z*.05);x.fillStyle="#fff";const l=(...p)=>{x.beginPath();x.moveTo(X+p[0]*u,Y+p[1]*u);for(let i=2;i<p.length;i+=2)x.lineTo(X+p[i]*u,Y+p[i+1]*u);x.stroke()};
+ if(o.waist){l(0,-.2,0,-3.4)}else{l(-1.5,0,0,-3.4,1.5,0);l(0,-3.4,0,-6.6)}const dy=o.waist?3.2:0;const a=o.arms||"down";if(a=="up")l(-2.2,-8.2+dy,0,-5.9+dy,2.2,-8.2+dy);else if(a=="point")l(-1.5,-3.9+dy,0,-5.9+dy,2.9,-6.3+dy);else if(a=="hips")l(0,-3.9+dy,-1.5,-4.9+dy,0,-5.9+dy,1.5,-4.9+dy,0,-3.9+dy);else l(-1.6,-3.9+dy,0,-5.9+dy,1.6,-3.9+dy);
+ x.beginPath();x.arc(X,Y+(-8.2+dy)*u,1.6*u,0,7);x.fill();x.stroke()};
+const say=(x,s,X,Y,tx,ty,z=20,al="center")=>{const L=s.split("\n");x.font=`${z}px "Gochi Hand","Chalkboard SE","Comic Sans MS",cursive`;const W=Math.max(...L.map(q=>x.measureText(q).width))/2+7,H=(L.length-1)*z*1.05,side=Math.abs(tx-X)>W;x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.moveTo(side?X+Math.sign(tx-X)*W:X,side?Y+H/2:Y+H+z*.75);x.lineTo(tx,ty);x.stroke();text(x,s,X,Y,z,al)};
+const px=(x,c,X,Y,s)=>{x.fillStyle=c;x.fillRect(Math.floor(X),Math.floor(Y),Math.ceil(s)+1,Math.ceil(s)+1)};
+// a slice of land: hs = height of each column, in blocks
+const slice=(x,w,h,hs,rows,top=(i,d)=>d<1?B.grass:d<4?B.dirt:B.stone,sea=-1)=>{const s=w/hs.length;hs.forEach((q,i)=>{const H=Math.round(q);if(H<sea){x.fillStyle=B.water;x.fillRect(i*s,h-sea*s,s+1,(sea-H)*s+1)}for(let y=0;y<H;y++)px(x,top(i,H-1-y,H),i*s,h-(y+1)*s,s)});return s};
+
+// ---- the small world (cover and last slide), also used for the flat maps
+const SEA=7;
+const spot=(s,x,y,rivers=1)=>{const c=fbm(s+1,x/46,y/46)*1.25+.18,e=cl(.5+fbm(s+2,x/38,y/38)*1.1),w=fbm(s+3,x/44,y/44,2)*1.15,pv=peaks(w);
+ const land=cl((c+.12)/.34),amp=land*(1-e)*(1-e)*26;let h=SEA-5*(1-land)+land*2.2+amp*cl((pv+.35)/1.35)+land*fbm(s+4,x/9,y/9,2)*1.3;
+ const r=Math.abs(w),river=rivers&&land>.5&&r<.05;if(rivers&&land>.35)h=mix(Math.min(h,SEA-2),h,cl((r-.02)/.13));
+ const t=fbm(s+5,x/60,y/60,2)*1.3-Math.max(0,h-15)*.07,m=fbm(s+6,x/55,y/55,2)*1.3;return{h:Math.max(1,Math.round(h)),c,e,w,land,river,t,m,b:biome(t,m)}};
+const biome=(t,m)=>t<-.38?"Snowy plains":t<-.12?"Taiga":t>.3?(m>.12?"Jungle":m<-.02?"Desert":"Savanna"):m>.08?"Forest":"Plains";
+const TOP={"Snowy plains":[B.snow,B.dirt],Taiga:[B.taiga,B.dirt],Jungle:[B.jungle,B.dirt],Desert:[B.sand,B.sand],Savanna:[B.savanna,B.dirt],Forest:["#5fa23c",B.dirt],Plains:[B.grass,B.dirt]};
+const colour=p=>p.h<SEA?(p.river?"#4b8be6":p.h<SEA-3?"#1f55b0":B.water):p.h<=SEA&&p.land<.8?B.sand:p.h>19?B.snow:p.h>15?B.stone:TOP[p.b][0];
+const shade=(c,k)=>{const n=parseInt(c.slice(1),16),f=q=>Math.round(cl(q*k,0,255));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+const map=(x,s,X,Y,W,H,n,ox=0,oy=0,z=1)=>{const q=W/n,m=Math.round(H/q);for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=ox+i*z,b=oy+j*z,p=spot(s,a,b),l=spot(s,a-1,b);let c=colour(p);if(p.h>=SEA&&p.h!=l.h)c=shade(c,p.h>l.h?1.12:.86);px(x,c,X+i*q,Y+j*q,q)}};
+const iso=(x,w,h,s,o)=>{const N=58,T=Math.min(w/(N*1.02),h/(N*.5+15)),a=T/2*1.0,b=T/4*1.05,z=T*.52,X0=w/2,Y0=h/2-N*b+z*9;const G=[];for(let j=-1;j<=N;j++){G[j]=[];for(let i=-1;i<=N;i++)G[j][i]=spot(s,i,j,o.rivers)}
+ // the flattest dry patch near the middle gets the village
+ let vil=null;if(o.village){let best=1e9;for(let j=9;j<N-9;j+=2)for(let i=9;i<N-9;i+=2){let k=0;for(let q=-5;q<6;q+=2)for(let r=-5;r<6;r+=2){const p=G[j+q][i+r];k+=Math.abs(p.h-G[j][i].h)+(p.h<SEA?6:0)+(p.h>14?3:0)}k+=Math.hypot(i-N*.6,j-N*.6)*.25;if(k<best){best=k;vil=[i,j]}}if(best>95)vil=null}
+ const H=new Map();if(vil){const r=rnd(s+9);[[-4,-2],[0,-5],[4,-2],[-4,3],[0,4],[4,3]].forEach(([p,q])=>{const X=vil[0]+p,Y=vil[1]+q;if(G[Y][X].h>=SEA)H.set(X+","+Y,r()<.5?B.wood:"#d8cdb4")})}
+ const cube=(i,j,y,c,H=1,sx=1,sy=1)=>{const X=X0+(i-j)*a,Y=Y0+(i+j)*b-y*z,A=a*sx,D=b*sy;x.fillStyle=c;x.beginPath();x.moveTo(X,Y-D);x.lineTo(X+A,Y);x.lineTo(X,Y+D);x.lineTo(X-A,Y);x.closePath();x.fill();x.fillStyle=shade(c,.8);x.beginPath();x.moveTo(X-A-.3,Y);x.lineTo(X,Y+D);x.lineTo(X,Y+D+H*z+.5);x.lineTo(X-A-.3,Y+H*z+.5);x.closePath();x.fill();x.fillStyle=shade(c,.62);x.beginPath();x.moveTo(X+A+.3,Y);x.lineTo(X,Y+D);x.lineTo(X,Y+D+H*z+.5);x.lineTo(X+A+.3,Y+H*z+.5);x.closePath();x.fill()};
+ for(let d=0;d<=2*N-2;d++)for(let i=Math.max(0,d-N+1);i<=Math.min(N-1,d);i++){const j=d-i,p=G[j][i],wet=p.h<SEA;const lo=Math.min(i<N-1?G[j][i+1].h:-3,j<N-1?G[j+1][i].h:-3,p.h-1);let c=o.paint?colour(p):"#a3a3a3";
+  if(wet){if(o.paint)c=p.land<.8?B.sand:B.dirt;cube(i,j,p.h,c,p.h-lo);const edge=i==N-1||j==N-1;cube(i,j,SEA-.35,o.paint&&p.river?"#4b8be6":"#3a78dc",edge?SEA-.35-p.h:.2);if(edge)cube(i,j,SEA-.35,o.paint&&p.river?"#4b8be6":"#3a78dc",.1);continue}
+  const D=p.h-lo,near=vil&&Math.max(Math.abs(i-vil[0]),Math.abs(j-vil[1]))<7,path=near&&(i==vil[0]||j==vil[1])&&o.paint;
+  if(D>1)cube(i,j,p.h-1,o.paint?(p.h>15||D>3?B.stone:TOP[p.b][1]):"#8f8f8f",D-1);cube(i,j,p.h,path?"#c9a66b":c,1);
+  const k=i+","+j;if(H.has(k)){cube(i,j,p.h+2,H.get(k),2,1.9,1.9);cube(i,j,p.h+3,B.roof,1,2.2,2.2);cube(i,j,p.h+4,B.roof,1,1.1,1.1)}
+  else if(vil&&i==vil[0]&&j==vil[1])cube(i,j,p.h+2,"#ffc52e",2,.5,.5);
+  else if(o.trees&&!near&&p.h>SEA&&p.h<16){const q=hash(s+8,i,j),f={Forest:.11,Jungle:.17,Taiga:.09,Plains:.015,Savanna:.025,"Snowy plains":.02,Desert:.02}[p.b];if(q<f){if(p.b=="Desert")cube(i,j,p.h+2,"#3f8f3a",2,.45,.45);else{const L=p.b=="Taiga"||p.b=="Snowy plains"?"#3b6650":p.b=="Jungle"?"#2f8a24":p.b=="Savanna"?"#7f9a35":B.leaf,t=p.b=="Jungle"?3:1.6;cube(i,j,p.h+t,B.log,t,.35,.35);cube(i,j,p.h+t+1.5,L,1.5,1.5,1.5);cube(i,j,p.h+t+2.3,L,.8,.8,.8)}}}}
+ return{vil}};
+// a seed whose picture has some of everything: sea, high ground, a river and room for a village
+const good=()=>{for(let k=0;k<400;k++){const s=fresh();let sea=0,hi=0,ri=0,B={};for(let j=2;j<58;j+=4)for(let i=2;i<58;i+=4){const p=spot(s,i,j);sea+=p.h<SEA&&!p.river;hi+=p.h>16;ri+=p.river;B[p.b]=1}if(sea>20&&sea<80&&hi>8&&hi<60&&ri>5&&Object.keys(B).length>2)return s}return 5};
+
+// ---- 0 cover
+let s0=good();const v0=view("c0",(x,w,h)=>{iso(x,w,h,s0,{rivers:1,paint:1,trees:1,village:1});man(x,w*.09,h*.95,Math.min(78,h*.15),{arms:"point"});say(x,"That wasn’t there\na minute ago.",w*.2,h*.7,w*.11,h*.8,Math.min(25,w*.042))});$("b0").onclick=()=>{s0=good();v0.go()};
+// ---- 2 seed
+const v2=view("c2",(x,w,h)=>{const s=toSeed($("seedin").value),up=h>w*1.05,S=up?Math.min(w*.8,h*.37):Math.min(w*.43,h*.66),p=up?[[w/2-S/2,h*.09],[w/2-S/2,h*.56]]:[[w*.25-S/2,h*.17],[w*.75-S/2,h*.17]];p.forEach(([X,Y],i)=>{x.fillStyle=INK;x.fillRect(X-6,Y-6,S+12,S+12);map(x,s,X,Y,S,S,64,0,0,1.6);text(x,i?"A computer in New Zealand":"Your computer",X+S/2,Y-24,Math.min(24,w*.042),"center","#fff",null)});if(!up){const y=h*.97,z=Math.min(70,h*.13);man(x,w*.25,y,z,{col:"#fff"});man(x,w*.75,y,z,{col:"#fff",arms:"hips"})}});
+const seedText=()=>{const t=$("seedin").value.trim();$("seednum").textContent=/^[+-]?\d{1,18}$/.test(t)?"is already a number":"becomes "+toSeed(t).toLocaleString("en-GB");v2.go()};$("seedin").oninput=seedText;
+// ---- 3 dice to noise
+let s3=42;const v3=view("c3",(x,w,h)=>{const n=w<500?40:64,s=w/n,R=h/s,k=$("smooth").value/100,hs=[];for(let i=0;i<n;i++)hs.push(R*.36+R*mix((hash(s3,i,3)-.5)*.62,fbm(s3,i/18,.5,2)*.3,k));slice(x,w,h,hs,R);const at=Math.round(n*.3),Y=h-Math.round(hs[at])*s,z=Math.min(70,h*.14);let up=0;for(let i=1;i<n;i++)up=Math.max(up,Math.abs(Math.round(hs[i])-Math.round(hs[i-1])));man(x,(at+.5)*s,Y,z,{arms:k<.55?"up":"hips"});say(x,k<.3?"I would like\nto get down now.":k<.75?"Still a bit much.":"Lovely. I can see\nmy house.",Math.min(w*.62,(at+.5)*s+w*.24),Math.max(26,Y-z*1.35),(at+.5)*s+z*.3,Y-z*.85,Math.min(25,w*.045));text(x,"Biggest step: "+up+(up==1?" block":" blocks"),w-14,22,20,"right")});$("smooth").oninput=()=>v3.go();$("b3").onclick=()=>{s3=fresh();v3.go()};
+// ---- 4 layers
+const v4=view("c4",(x,w,h)=>{const A=[+$("o1").value/100,+$("o2").value/100,+$("o3").value/100],F=[1/30,1/9,1/2.3],Z=[1,.42,.16],n=w<500?60:96,top=h*.47,band=top/3;const f=(j,i)=>A[j]*noise(900+j*17,i*F[j]+.37,.5)*Z[j];x.fillStyle="#fff";x.fillRect(0,0,w,top);["Hills","Lumps","Bumps"].forEach((t,j)=>{const y=band*(j+.5);x.strokeStyle="#cfcfcf";x.lineWidth=1.5;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();x.strokeStyle=["#2f6fd6","#d3261b","#3f9a2f"][j];x.lineWidth=4;x.beginPath();for(let q=0;q<=w;q+=2)x.lineTo(q,y-f(j,q/w*n)*band*.75);x.stroke();text(x,(j?"+ ":"")+t,12,y-band*.28,22,"left")});x.fillStyle=INK;x.fillRect(0,top,w,3);const s=w/n,R=(h-top)/s,hs=[];for(let i=0;i<n;i++)hs.push(R*.42+(f(0,i)+f(1,i)+f(2,i))*R*.62);slice(x,w,h,hs,R);text(x,"= somewhere to walk",12,top+24,22,"left")});["o1","o2","o3"].forEach(i=>$(i).oninput=()=>v4.go());
+// ---- 5 chunks
+let s5=s0,made=new Set,timer5;const g5=(w,h)=>{const n=w>h?9:7,S=Math.min(w/n,h/7)*.96,c=Math.floor(w/S-.1),r=Math.floor(h/S-.1);return{S,c:Math.min(c,13),r:Math.min(r,9),X:(w-Math.min(c,13)*S)/2,Y:(h-Math.min(r,9)*S)/2}};
+const v5=view("c5",(x,w,h)=>{const g=g5(w,h);if(!made.size)[[3,2],[4,2],[3,3],[4,3],[5,3],[1,5]].forEach(([a,b])=>made.add(a+","+b));for(let r=0;r<g.r;r++)for(let c=0;c<g.c;c++){const X=g.X+c*g.S,Y=g.Y+r*g.S;if(made.has(c+","+r))map(x,s5,X,Y,g.S,g.S,16,c*16,r*16);else{x.fillStyle="#fff";x.fillRect(X+1,Y+1,g.S-2,g.S-2);x.strokeStyle="#bbb";x.lineWidth=1.5;x.strokeRect(X+1,Y+1,g.S-2,g.S-2);text(x,"?",X+g.S/2,Y+g.S/2,g.S*.4,"center","#c4c4c4",null)}}man(x,g.X+4.1*g.S,g.Y+3.4*g.S,g.S*.75);if(made.size>=g.c*g.r)say(x,"Not one gap.",g.X+5.6*g.S,g.Y+2.3*g.S,g.X+4.35*g.S,g.Y+2.75*g.S,24)});
+$("c5").onclick=e=>{const g=g5(v5.c.clientWidth,v5.c.clientHeight),c=Math.floor((e.offsetX-g.X)/g.S),r=Math.floor((e.offsetY-g.Y)/g.S);if(c>=0&&r>=0&&c<g.c&&r<g.r){made.add(c+","+r);v5.go()}};
+$("b5a").onclick=()=>{clearInterval(timer5);timer5=setInterval(()=>{const g=g5(v5.c.clientWidth,v5.c.clientHeight),L=[];for(let r=0;r<g.r;r++)for(let c=0;c<g.c;c++)if(!made.has(c+","+r))L.push(c+","+r);if(!L.length)return clearInterval(timer5);made.add(L[Math.floor(Math.random()*L.length)]);v5.go()},90)};
+$("b5b").onclick=()=>{clearInterval(timer5);made.clear();s5=good();v5.go()};
+// ---- 6 mountain
+const v6=view("c6",(x,w,h)=>{const c=$("m1").value/100,e=$("m2").value/100,p=$("m3").value/100,n=w<500?64:110,s=w/n,R=h/s,sea=Math.round(R*.2),hs=[];for(let i=0;i<n;i++){const d=(i/n-.5)*2,bell=Math.exp(-d*d*3.2),land=cl((c-.25)/.3);hs.push(Math.max(1,sea-R*.13*(1-land)+land*R*.035+land*(1-e)*(1-e)*R*.78*p*bell*(.82+.5*fbm(31,i/16,.5,3))+land*noise(8,i/12)*R*.03))}
+ const snow=R*.62;slice(x,w,h,hs,R,(i,d,H)=>H<=sea?(d<3?B.sand:B.stone):H>snow+noise(5,i/3)*3?(d<3?B.snow:B.stone):H>R*.45?B.stone:d<1?B.grass:d<4?B.dirt:B.stone,sea);const top=Math.max(...hs),at=Math.floor(n*.17),Y=h-Math.max(sea,Math.round(hs[at]))*s,z=Math.min(54,h*.11);const wet=hs[at]<sea;man(x,(at+.5)*s,Y+(wet?z*.3:0),z,{arms:wet?"up":"hips",waist:wet});
+ text(x,c<.3?"An ocean. Try going inland.":top>R*.62?"A mountain. Well done.":top>R*.4?"A respectable hill.":e>.6?"Nice and flat. Good for villages.":"Gentle hills.",w/2,30,Math.min(28,w*.055))});["m1","m2","m3"].forEach(i=>$(i).oninput=()=>v6.go());
+// ---- 7 stone or air
+const v7=view("c7",(x,w,h)=>{const k=$("v1").value/100,n=w<500?70:120,s=w/n,R=Math.ceil(h/s),mid=R*.58,sol=[];for(let i=0;i<n;i++){sol[i]=[];for(let y=0;y<R;y++){const base=(mid+noise(60,i/34)*R*.1-y)/(R*.16);let q=base+k*3.1*fbm(61,i/17,y/12,3)>0;if(q&&y>1){if($("v2").checked&&fbm(64,i/20,y/11,2)>.36)q=false;if($("v3").checked&&Math.abs(fbm(67,i/24,y/12,2))<.035)q=false}sol[i][y]=q}}
+ for(let i=0;i<n;i++){let d=99;for(let y=R-1;y>=0;y--){if(!sol[i][y]){if(y<mid-R*.12)px(x,"#2b2a33",i*s,h-(y+1)*s,s);d=0;continue}const open=y>mid-R*.2;px(x,open&&d==0?B.grass:open&&d<3?B.dirt:y<R*.13?B.dark:B.stone,i*s,h-(y+1)*s,s);d++}}
+ const at=Math.floor(n*.13);let y=R-1;while(y>0&&!sol[at][y])y--;const z=Math.min(50,h*.1),Y=h-(y+1)*s;man(x,(at+.5)*s,Y,z,{arms:k>.6?"up":"down"});text(x,"More likely air",w-12,24,20,"right");text(x,"More likely stone",w-12,h-20,20,"right")});["v1","v2","v3"].forEach(i=>$(i).oninput=()=>v7.go());
+// ---- 8 river
+let s8=314;const v8=view("c8",(x,w,h)=>{const n=w<500?90:150,q=w/n,m=Math.ceil(h/q),W=$("r1").value/100*.22,sh=$("r2").checked;for(let j=0;j<m;j++)for(let i=0;i<n;i++){const v=fbm(s8,i/42,j/42,3),a=Math.abs(v);let c;if(a<W)c=a<W*.6?"#2f6fd6":"#4b8be6";else if(sh){const t=cl(a*2.2);c=v>0?`rgb(${255},${Math.round(245-130*t)},${Math.round(225-190*t)})`:`rgb(${Math.round(245-150*t)},${Math.round(245-110*t)},255)`}else c=a<W+.03?B.sand:shade(hash(3,i,j)<.02?"#3f7f2f":B.grass,1+(v>0?1:-1)*.03+(hash(4,i,j)-.5)*.05);px(x,c,i*q,j*q,q)}
+ if(sh){const L=[];for(let j=5;j<m-5;j+=3)for(let i=8;i<n-8;i+=3){const v=fbm(s8,i/42,j/42,3);if(Math.abs(v)>.3&&L.length<7&&L.every(p=>Math.hypot(p[0]-i,p[1]-j)>28))L.push([i,j,v])}L.forEach(p=>text(x,p[2]>0?"plus":"minus",p[0]*q,p[1]*q,26))}
+ // stand someone on a bank
+ for(let j=Math.floor(m*.6);j<m-3;j++){let ok=0;for(let i=Math.floor(n*.15);i<n*.6;i++){const v=Math.abs(fbm(s8,i/42,j/42,3));if(v>W+.02&&v<W+.07){const z=Math.min(60,h*.12);man(x,i*q,j*q,z,{arms:"point"});say(x,"Which way\nis the sea?",i*q+z*1.6,Math.max(24,j*q-z*1.5),i*q+z*.3,j*q-z*.85,23);ok=1;break}}if(ok)break}});$("r1").oninput=$("r2").oninput=()=>v8.go();$("b8").onclick=()=>{s8=fresh();v8.go()};
+// ---- 9 paint
+let dot=[.84,.14];const box9=(w,h)=>{const up=w<560,S=up?Math.min(w*.6,h*.74):Math.min(w*.56,h*.74);return{S,X:up?44:w*.34-S/2,Y:(h-S)/2-6}};
+const v9=view("c9",(x,w,h)=>{const g=box9(w,h),n=26,q=g.S/n,at=(u,v)=>biome((u-.5)*1.7,(v-.5)*1.5);for(let j=0;j<n;j++)for(let i=0;i<n;i++)px(x,TOP[at((i+.5)/n,1-(j+.5)/n)][0],g.X+i*q,g.Y+j*q,q);x.strokeStyle=INK;x.lineWidth=4;x.strokeRect(g.X,g.Y,g.S+1,g.S+1);const f=Math.min(24,g.S*.066);[["Snowy\nplains",.13,.5],["Taiga",.345,.5],["Plains",.55,.25],["Forest",.55,.78],["Jungle",.84,.8],["Savanna",.84,.545],["Desert",.84,.27]].forEach(([t,a,b])=>text(x,t,g.X+a*g.S,g.Y+(1-b)*g.S,f));text(x,"colder",g.X,g.Y+g.S+22,21,"left");text(x,"hotter",g.X+g.S,g.Y+g.S+22,21,"right");x.save();x.translate(g.X-22,g.Y+g.S);x.rotate(-Math.PI/2);text(x,"drier",0,0,21,"left");text(x,"damper",g.S,0,21,"right");x.restore();
+ const b=at(dot[0],dot[1]),T=TOP[b],L=b=="Desert"?[B.sand,B.sand,B.sand,B.sstone,B.sstone,B.stone,B.stone]:[T[0],B.dirt,B.dirt,B.dirt,B.stone,B.stone,B.stone],s=Math.min(g.S/7.6,w*.13),X=g.X+g.S+(w-g.X-g.S)/2-s/2,Y=g.Y+g.S-7*s;L.forEach((c,i)=>{x.fillStyle=c;x.fillRect(X,Y+i*s,s,s);x.fillStyle=shade(c,.9);for(let k=0;k<5;k++)x.fillRect(X+Math.floor(hash(k,i,1)*6)*s/7,Y+i*s+Math.floor(hash(k,i,2)*6)*s/7+1,s/7,s/7);x.strokeStyle=INK;x.lineWidth=3;x.strokeRect(X,Y+i*s,s,s)});text(x,b,X+s/2,g.Y-16+Math.max(0,(g.S-7*s)/2-10),Math.min(27,w*.055));
+ if(w>=560){x.save();const lab=b=="Desert"?[["sand",1.5],["sandstone",4],["stone",6]]:[[b=="Snowy plains"?"snow":"grass",.5],["dirt",2.5],["stone",5.5]];lab.forEach(([t,k])=>text(x,t,X+s+10,Y+k*s,19,"left"));x.restore()}
+ x.fillStyle=RED;x.strokeStyle="#fff";x.lineWidth=4;x.beginPath();x.arc(g.X+dot[0]*g.S,g.Y+(1-dot[1])*g.S,12,0,7);x.fill();x.stroke()});
+{const c=$("c9");let down=0;const mv=e=>{const g=box9(c.clientWidth,c.clientHeight);dot=[cl((e.offsetX-g.X)/g.S,.01,.99),cl(1-(e.offsetY-g.Y)/g.S,.01,.99)];v9.go()};c.style.touchAction="none";c.onpointerdown=e=>{down=1;c.setPointerCapture(e.pointerId);mv(e)};c.onpointermove=e=>down&&mv(e);c.onpointerup=c.onpointercancel=()=>down=0}
+// ---- 10 sand
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;let sand,hit=0,t10;
+const reset10=()=>{clearInterval(t10);hit=0;sand=[];for(let i=0;i<20;i++){const r=[];for(let y=0;y<14;y++){const cave=y>2&&y<8&&i>5&&i<16&&Math.hypot((i-10.5)/5.2,(y-4.6)/3.4)<1;r[y]=y<3?"stone":cave?0:y<8?(i<6||i>15?"sstone":y<8?"sstone":0):y<10?"sand":0}sand.push(r)}for(let i=6;i<16;i++)for(let y=3;y<8;y++)if(sand[i][y]&&y>5)sand[i][y]="sand"};reset10();
+const v10=view("c10",(x,w,h)=>{const s=Math.max(w/20,h/14),X=(w-20*s)/2;x.fillStyle="#8ecbf5";x.fillRect(0,0,w,h);for(let i=0;i<20;i++)for(let y=0;y<14;y++){const k=sand[i][y],Y=h-(y+1)*s;if(k){px(x,B[k],X+i*s,Y,s);x.fillStyle=shade(B[k],.9);x.fillRect(X+i*s+Math.floor(hash(1,i,y)*5)*s/6,Y+Math.floor(hash(2,i,y)*5)*s/6,s/6,s/6)}else if(y<9&&y>2&&i>4&&i<17&&hit<2&&y<8)px(x,"#4a3b2c",X+i*s,Y,s)}let y=13;while(y>0&&!sand[10][y])y--;const Y=h-(y+1)*s,z=Math.min(s*2.1,h*.2);man(x,X+10.5*s,Y,z,{arms:hit?"up":"hips"});say(x,hit>1?"Ah.":hit?"Aaaaaa":"Seems solid.",X+13.3*s,Math.max(26,Y-z*1.05),X+10.9*s,Y-z*.8,Math.min(28,w*.055));if(!hit)text(x,"Nothing is holding this up.\nTap the sand.",X+10.5*s,h-5.3*s,Math.min(23,w*.045),"center","#fff",null)});
+$("c10").onclick=()=>{if(hit)return;hit=1;const step=()=>{let m=0;for(let i=0;i<20;i++)for(let y=1;y<14;y++)if(sand[i][y]=="sand"&&!sand[i][y-1]){sand[i][y-1]="sand";sand[i][y]=0;m=1}if(!m){hit=2;clearInterval(t10)}return m};if(calm){while(step());v10.go()}else t10=setInterval(()=>{step();v10.go()},75)};$("b10").onclick=()=>{reset10();v10.go()};
+// ---- 11 houses (each letter is a block)
+const KEY={w:B.wood,l:B.log,c:"#9a9a9a",r:B.roof,g:"#bfe8ff",d:"#5a3617",s:B.sand,t:"#dcb968",y:"#e5c64a",p:"#e7e0cf",b:"#ffc52e",o:"#e2702a"};
+const HOUSES=[["Small house","...rrr...","..rrrrr..",".rrrrrrr.",".lwwwwwl.",".lwgwgwl.",".lwwwwwl.",".lcccdcl.",".lcccdcl."],["Library","..rrrrrrr..",".rrrrrrrrr.","rrrrrrrrrrr",".lpppppppl.",".lpgpgpgpl.",".lpppppppl.",".lccgdgccl.",".lcccdcccl."],["Desert house","s.s.s.s.s","sssssssss","stttttttsx".slice(0,9),"ssgsssgss","sssssssss","sssssdsss","tttttdttt"],["Blacksmith","ccccccc....","cwwwwwcrrrr","cwgwgwc...l","cwwwwwc...l","cwwdwwcoo.l","cccdccccccc"],["Farm",".y.y.y.y.","yyyyyyyyy","lllllllll"],["Tower church","...c...","..ccc..","..cgc..","..ccc..","..cgc..",".ccccc.",".cgcgc.",".ccdcc."]];
+let pick=[0,1,2,3];const house=(x,H,X,Y,s)=>{const R=H.slice(1),W=Math.max(...R.map(r=>r.length));R.forEach((r,j)=>[...r].forEach((k,i)=>{if(KEY[k])px(x,KEY[k],X+i*s,Y+j*s,s)}));return[W*s,R.length*s]};
+const v11=view("c11",(x,w,h)=>{x.strokeStyle="#3a6cc0";x.lineWidth=1;for(let i=0;i<w;i+=22){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let i=0;i<h;i+=22){x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}const cw=w/2,ch=h/2;pick.forEach((k,i)=>{const H=HOUSES[k],W=Math.max(...H.slice(1).map(r=>r.length)),n=H.length-1,s=Math.min(cw*.62/W,ch*.56/n),X=(i%2)*cw+(cw-W*s)/2,Y=Math.floor(i/2)*ch+ch*.84-n*s;x.strokeStyle="#fff";x.lineWidth=2;x.setLineDash([7,6]);x.strokeRect(X-8,Y-8,W*s+16,n*s+16);x.setLineDash([]);house(x,H,X,Y,s);x.fillStyle="#b04be0";x.fillRect(X-8-s*.5,Y+(n-1)*s,s,s);x.strokeStyle="#fff";x.strokeRect(X-8-s*.5,Y+(n-1)*s,s,s);text(x,H[0],X+W*s/2,Y-24,Math.min(25,w*.045),"center","#fff",null)});text(x,"Purple = jigsaw block. “Join me to a street.”",w/2,h-16,Math.min(21,w*.042),"center","#fff","#1f4f9e")});
+$("b11").onclick=()=>{const L=HOUSES.map((_,i)=>i),o=pick.join();do{pick=L.map(i=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).slice(0,4).map(a=>a[1])}while(pick.join()==o);v11.go()};
+// ---- 12 darts. One map square here is 4 chunks' worth, drawn small
+let s12=s0;const v12=view("c12",(x,w,h)=>{const S=w>h?w/5:w/3.4,G=34,u=S/G,n=Math.ceil(w/u/1),q=Math.max(3,S/40),z=G/(S/q)*1.05;for(let j=0;j*q<h;j++)for(let i=0;i*q<w;i++){const p=spot(s12,i*z,j*z);px(x,colour(p),i*q,j*q,q)}let yes=0,all=0;for(let r=0;r*S<h-S*.3;r++)for(let c=0;c*S<w-S*.3;c++){x.strokeStyle="#fff";x.lineWidth=3;x.strokeRect(c*S,r*S,S,S);const X=(c+hash(s12+70,c,r)*26/34)*S+S*.04,Y=(r+hash(s12+71,c,r)*26/34)*S+S*.04;if(X>w-10||Y>h-10)continue;const p=spot(s12,X/q*z,Y/q*z),ok=p.h>=SEA&&p.h<15&&!["Jungle","Forest"].includes(p.b);all++;yes+=ok;
+ if(ok){const k=S*.062;x.fillStyle="#c9a66b";x.fillRect(X-k*2.4,Y-k*.3,k*4.8,k*.6);x.fillRect(X-k*.3,Y-k*2.4,k*.6,k*4.8);[[-1.8,-1.7],[1,-1.9],[-1.9,.8],[.9,.9]].forEach(([a,b])=>{x.fillStyle=INK;x.fillRect(X+a*k-2,Y+b*k-2,k+4,k+4);x.fillStyle=B.roof;x.fillRect(X+a*k,Y+b*k,k,k)})}
+ x.strokeStyle=INK;x.lineWidth=3;x.beginPath();x.moveTo(X,Y);x.lineTo(X+S*.1,Y-S*.15);x.stroke();x.fillStyle=ok?"#ffd83b":RED;x.beginPath();x.arc(X+S*.1,Y-S*.15,S*.035,0,7);x.fill();x.stroke();text(x,ok?"yes":"no",X+S*.12,Y-S*.24,Math.max(18,S*.11),"center",ok?"#16181d":RED)}$("n12").textContent=all+" darts, "+yes+(yes==1?" village":" villages")});$("b12").onclick=()=>{s12=good();v12.go()};
+// ---- 13 grow a village: pieces join at open ends, and only if the space is empty
+let V,t13;const newVillage=()=>{clearInterval(t13);V={p:[{k:"bell",x:-2,y:-2,w:5,h:5}],open:[[3,0,1,0],[-3,0,-1,0],[0,3,0,1],[0,-3,0,-1]].map(a=>({t:"street",x:a[0],y:a[1],dx:a[2],dy:a[3],d:1})),r:rnd(fresh()),no:0}};newVillage();
+const HK=[["house",4,4,B.roof],["house",5,4,"#8c4a2f"],["library",6,5,"#7a3b5c"],["farm",6,4,"#d9b93b"],["smith",5,5,"#77777c"],["house",4,5,"#a5502a"]];
+const clash=a=>Math.max(Math.abs(a.x+a.w/2),Math.abs(a.y+a.h/2))>33||V.p.some(b=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h);
+const grow=()=>{while(V.open.length){const i=V.open.findIndex(o=>o.t=="street"),o=V.open.splice(i>=0&&V.r()<.22?i:Math.floor(V.r()*V.open.length),1)[0];if(o.t=="street"){if(o.d>6)continue;const L=7+Math.floor(V.r()*6),a=o.dx?{k:"street",x:o.dx>0?o.x:o.x-L+1,y:o.y,w:L,h:1}:{k:"street",x:o.x,y:o.dy>0?o.y:o.y-L+1,w:1,h:L};if(clash(a)){V.no++;continue}V.p.push(a);const ex=o.x+o.dx*L,ey=o.y+o.dy*L,d=o.d+1,px_=-o.dy,py_=o.dx;V.open.push({t:"street",x:ex,y:ey,dx:o.dx,dy:o.dy,d});if(V.r()<.6){const q=V.r()<.5?1:-1;V.open.push({t:"street",x:o.x+o.dx*(L-1)+px_*q,y:o.y+o.dy*(L-1)+py_*q,dx:px_*q,dy:py_*q,d})}for(const q of[1,-1])for(const k of[.12,.62])V.open.push({t:"house",x:o.x+Math.floor(o.dx*L*k),y:o.y+Math.floor(o.dy*L*k),dx:px_*q,dy:py_*q});return 1}
+ const[k,A,C,c]=HK[Math.floor(V.r()*HK.length)],a={k,c,w:A,h:C,x:o.dx>0?o.x+1:o.dx<0?o.x-A:o.x,y:o.dy>0?o.y+1:o.dy<0?o.y-C:o.y};if(clash(a)){V.no++;continue}V.p.push(a);return 1}return 0};
+const v13=view("c13",(x,w,h)=>{const s=Math.min(w,h)/68,X=w/2,Y=h/2;for(let j=-Math.ceil(Y/s/2);j<Y/s/2;j++)for(let i=-Math.ceil(X/s/2);i<X/s/2;i++)if(hash(9,i,j)<.12)px(x,"#7fb546",X+i*2*s,Y+j*2*s,2*s);const last=V.p[V.p.length-1];V.p.forEach(a=>{const ax=X+a.x*s,ay=Y+a.y*s,W=a.w*s,H=a.h*s;if(a.k=="street"){x.fillStyle="#d0ab6c";x.fillRect(ax-s*.3,ay-s*.3,W+s*.6,H+s*.6)}else if(a.k=="bell"){x.fillStyle="#b9b9b9";x.fillRect(ax,ay,W,H);x.fillStyle=INK;x.fillRect(X-s*.6,Y-s*.6,s*2.2,s*2.2);x.fillStyle="#ffc52e";x.fillRect(X-s*.2,Y-s*.2,s*1.4,s*1.4)}else{x.fillStyle="#0003";x.fillRect(ax+s*.6,ay+s*.6,W,H);x.fillStyle=a.c;x.fillRect(ax,ay,W,H);if(a.k=="farm"){x.fillStyle="#6b8f2a";for(let q=0;q<a.w;q+=2)x.fillRect(ax+q*s,ay,s,H);x.fillStyle=B.water;x.fillRect(ax+W/2-s/2,ay+H/2-s/2,s,s)}else{x.fillStyle=shade(a.c,.82);x.fillRect(ax,ay+H/2,W,H/2);if(a.k=="smith"){x.fillStyle="#f2812a";x.fillRect(ax+s,ay+s,s*1.3,s*1.3)}}x.strokeStyle=INK;x.lineWidth=1.5;x.strokeRect(ax,ay,W,H)}if(a==last&&V.p.length>1){x.strokeStyle=RED;x.lineWidth=4;x.strokeRect(ax-5,ay-5,W+10,H+10)}});
+ const homes=V.p.filter(a=>a.c).length;text(x,V.p.length==1?"One bell. No neighbours.":`${homes} building${homes==1?"":"s"}, ${V.p.length-1-homes} bits of street`,w/2,26,Math.min(25,w*.055));if(V.no)text(x,`${V.no} piece${V.no==1?"":"s"} didn’t fit`,w/2,h-20,21)});
+for(let i=0;i<16;i++)grow();$("b13a").onclick=()=>{clearInterval(t13);grow();v13.go()};$("b13b").onclick=()=>{clearInterval(t13);if(calm){while(grow());v13.go()}else t13=setInterval(()=>{if(!grow())clearInterval(t13);v13.go()},110)};$("b13c").onclick=()=>{newVillage();v13.go()};
+// ---- 15 far lands
+const v15=view("c15",(x,w,h)=>{const k=$("f1").value/100,n=w<500?70:120,s=w/n,R=Math.ceil(h/s),edge=n*(1.62-k*1.5),sea=R*.2;for(let i=0;i<n;i++){const far=i>=edge,X=i-edge;let d=99;for(let y=R-1;y>=0;y--){const q=far?y<R*.9&&(y<3||Math.abs(noise(71,y/7,X/26))+.34*noise(72,X/13,y/4.5)>.13):y<R*.3+noise(70,(X+500)/22)*R*.07;if(!q){d=0;if(y<sea)px(x,B.water,i*s,h-(y+1)*s,s);continue}px(x,d==0?B.grass:d<3?B.dirt:B.stone,i*s,h-(y+1)*s,s);d++}}
+ const at=Math.floor(n*.16),z=Math.min(54,h*.11),far=at>=edge;let Y=h-Math.round(R*.3+noise(70,(at-edge+500)/22)*R*.07)*s;if(far)Y=h-R*.9*s;man(x,(at+.5)*s,Y,z,{arms:k>.35?"up":"down"});say(x,far?"I can see why\nthey fixed it.":k>.45?"Is it supposed\nto do that?":"La la la.",(at+.5)*s+w*.13,Math.max(24,Y-z*1.7),(at+.5)*s+z*.3,Y-z*.9,Math.min(25,w*.045));const D=Math.round(k/.62*12550824/1000)*1000,b=Math.min(D,12550824);$("f2").textContent=(k==.62?12550824:D).toLocaleString("en-GB")+" blocks, day "+Math.round((k==.62?12550824:D)/4.317/86400)});$("f1").oninput=()=>v15.go();
+// ---- 16 everything
+const v16=view("c16",(x,w,h)=>{iso(x,w,h,toSeed($("seed2").value),{rivers:$("w1").checked,paint:$("w2").checked,trees:$("w3").checked,village:$("w4").checked})});["seed2","w1","w2","w3","w4"].forEach(i=>$(i).oninput=()=>v16.go());
+// ---- footnotes, and getting from slide to slide
+document.querySelectorAll(".fn").forEach(b=>{b.setAttribute("aria-label","Footnote "+b.textContent);b.setAttribute("aria-expanded","false");b.onclick=()=>{const n=b.nextElementSibling,on=n.classList.toggle("on");b.setAttribute("aria-expanded",on);if(on)n.scrollIntoView({block:"nearest",inline:"nearest"})}});
+const deck=$("deck"),S=[...deck.children];let cur=0;$("dots").innerHTML=S.map(s=>`<a href="#${s.id}" aria-label="${s.querySelector("h1,h2").textContent}"></a>`).join("");const dots=[...$("dots").children];
+const mark=i=>{cur=i;dots.forEach((d,k)=>{d.className=k==i?"on":k<i?"was":"";k==i?d.setAttribute("aria-current","true"):d.removeAttribute("aria-current")});$("num").textContent=`${i+1} of ${S.length}`;$("prev").style.visibility=i?"":"hidden";$("next").textContent=i==S.length-1?"Again":"Next"};
+const go=(i,jump)=>{i=cl(i,0,S.length-1);mark(i);deck.scrollTo({left:S[i].offsetLeft-deck.offsetLeft,behavior:jump||calm?"instant":"smooth"});if(location.hash.slice(1)!=S[i].id)history.replaceState(null,"","#"+S[i].id)};
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur==S.length-1?0:cur+1);dots.forEach((d,i)=>d.onclick=e=>{e.preventDefault();go(i)});
+addEventListener("keydown",e=>{if(/INPUT/.test(e.target.tagName)&&e.target.type!="checkbox")return;if(e.key=="ArrowRight"||e.key=="PageDown")go(cur+1);else if(e.key=="ArrowLeft"||e.key=="PageUp")go(cur-1);else if(e.key=="Home")go(0);else if(e.key=="End")go(S.length-1);else return;e.preventDefault()});
+let st;deck.addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!=cur){mark(i);history.replaceState(null,"","#"+S[i].id)}},120)});
+const fromHash=()=>{const i=S.findIndex(s=>"#"+s.id==location.hash);go(i<0?0:i,1)};addEventListener("hashchange",fromHash);
+const sizes=new ResizeObserver(L=>{for(const e of L)views.find(v=>v.c==e.target)?.go();});views.forEach(v=>sizes.observe(v.c));let rs;addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>go(cur,1),80)});
+seedText();fromHash();document.fonts?.ready.then(()=>views.forEach(v=>v.go()));
+}
+</script>
+</body></html>
