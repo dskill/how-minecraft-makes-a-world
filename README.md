@@ -6,12 +6,14 @@ This illustrated book is for curious kids and adults. Each chapter starts with a
 
 Inspired by Randall Munroe’s *What If?*, this is an independent educational project with original explanations and interactive experiments.
 
+**[Read the interactive book](https://dskill.github.io/interactive-book-inspired-by-what-if/)**
+
 ## Inside the book
 
 | Chapter | Try it |
 | --- | --- |
-| [01 · How Minecraft makes a world](chapters/minecraft/) | Turn a row of random spikes into rolling hills, carve a river and grow a village one building at a time. |
-| [02 · How to come home younger than your twin](chapters/time/) | Follow a pulse of light between mirrors, compare two clocks and plan a round trip to the stars. |
+| [01 · How Minecraft makes a world](https://dskill.github.io/interactive-book-inspired-by-what-if/chapters/minecraft/) | Turn a row of random spikes into rolling hills, carve a river and grow a village one building at a time. |
+| [02 · How to come home younger than your twin](https://dskill.github.io/interactive-book-inspired-by-what-if/chapters/time/) | Follow a pulse of light between mirrors, compare two clocks and plan a round trip to the stars. |
 
 Each chapter has 17 illustrated slides. Swipe, use the arrow keys or tap **Next**. Tap a red footnote number for the maths, a caveat or an update on the birthday cake.
 
